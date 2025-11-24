@@ -1,0 +1,91 @@
+version: '3.8'
+
+# Docker Compose para DESARROLLO
+# Monta volúmenes para hot-reload
+
+services:
+  # SQL Server Database
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dicri-sqlserver-dev
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${DB_PASSWORD:-Cris1090}
+      - MSSQL_PID=Developer
+      - MSSQL_TCP_PORT=1433
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-dev-data:/var/opt/mssql
+    networks:
+      - dicri-network-dev
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P ${DB_PASSWORD:-Cris1090} -Q 'SELECT 1' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Backend API (Development mode con nodemon)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: dicri-backend-dev
+    environment:
+      - NODE_ENV=development
+      - PORT=5001
+      - API_PREFIX=/api/v1
+      - CORS_ORIGIN=http://localhost:3000
+      - DB_SERVER=sqlserver
+      - DB_PORT=1433
+      - DB_DATABASE=DICRI_DB
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD:-Cris1090}
+      - DB_ENCRYPT=false
+      - DB_TRUST_SERVER_CERTIFICATE=true
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-key}
+      - JWT_EXPIRES_IN=24h
+    ports:
+      - "5001:5001"
+      - "9229:9229"  # Debug port
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - dicri-network-dev
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+    command: npm run dev
+
+  # Frontend Application (Development mode con Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: dicri-frontend-dev
+    environment:
+      - VITE_API_URL=http://localhost:5001/api/v1
+      - NODE_ENV=development
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - dicri-network-dev
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+
+networks:
+  dicri-network-dev:
+    driver: bridge
+    name: dicri-network-dev
+
+volumes:
+  sqlserver-dev-data:
+    name: dicri-sqlserver-dev-data

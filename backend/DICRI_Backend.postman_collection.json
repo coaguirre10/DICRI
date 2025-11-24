@@ -1,0 +1,1857 @@
+{
+	"info": {
+		"_postman_id": "dicri-backend-api-2025",
+		"name": "DICRI - API de Gestión de Evidencias",
+		"description": "Colección completa de endpoints para el sistema de gestión de evidencias del DICRI. Incluye autenticación, expedientes, indicios, usuarios y reportes.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "dicri-2025"
+	},
+	"item": [
+		{
+			"name": "01 - Autenticación",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.token) {",
+									"        pm.environment.set('token', response.data.token);",
+									"        pm.environment.set('idUsuario', response.data.user.idUsuario);",
+									"        pm.environment.set('nombreRol', response.data.user.nombreRol);",
+									"        console.log('Token guardado:', response.data.token.substring(0, 20) + '...');",
+									"    }",
+									"}",
+									"",
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has token', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.token).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"usuario\": \"admin\",\n    \"contrasena\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Inicia sesión con usuario y contraseña. Retorna un token JWT válido por 24 horas.\n\n**Usuarios de prueba:**\n- admin / admin123 (Administrador)\n- jperez / coord123 (Coordinador)\n- mlopez / tecnico123 (Técnico)"
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Usuario Actual",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.idUsuario).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						},
+						"description": "Obtiene la información del usuario autenticado actualmente."
+					},
+					"response": []
+				},
+				{
+					"name": "Cambiar Contraseña",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Password changed successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contrasenaActual\": \"admin123\",\n    \"contrasenaNueva\": \"nuevaContrasena123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/change-password",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"change-password"
+							]
+						},
+						"description": "Permite al usuario autenticado cambiar su contraseña."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.environment.unset('token');"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						},
+						"description": "Cierra la sesión del usuario actual."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para autenticación y gestión de sesión de usuarios."
+		},
+		{
+			"name": "02 - Expedientes",
+			"item": [
+				{
+					"name": "Listar Expedientes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has data array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes"
+							]
+						},
+						"description": "Lista todos los expedientes. Los técnicos solo ven sus propios expedientes."
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Expediente por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has expediente data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdExpediente).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Obtiene los detalles completos de un expediente específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.IdExpediente) {",
+									"        pm.environment.set('lastExpedienteId', response.data.IdExpediente);",
+									"    }",
+									"}",
+									"",
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Expediente created successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdExpediente).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"numeroExpediente\": \"DICRI-2025-{{$randomInt}}\",\n    \"titulo\": \"Caso de Investigación Criminal\",\n    \"descripcion\": \"Investigación de presunto delito de fraude\",\n    \"fechaIncidente\": \"2025-11-20\",\n    \"lugarIncidente\": \"Ciudad de Guatemala, Zona 1\",\n    \"tipoDelito\": \"Fraude\",\n    \"observaciones\": \"Se requiere análisis forense de documentos\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/expedientes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes"
+							]
+						},
+						"description": "Crea un nuevo expediente. Solo técnicos y coordinadores pueden crear expedientes."
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Expediente updated successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"titulo\": \"Caso de Investigación Criminal - Actualizado\",\n    \"descripcion\": \"Descripción actualizada con nuevos hallazgos\",\n    \"observaciones\": \"Se agregaron nuevas evidencias\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastExpedienteId}}"
+								}
+							]
+						},
+						"description": "Actualiza un expediente existente. Solo el técnico dueño puede actualizar."
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Expediente deleted successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "999"
+								}
+							]
+						},
+						"description": "Elimina un expediente. Solo el técnico dueño o administrador puede eliminar."
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Expedientes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has search results', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes/buscar?termino=fraude",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								"buscar"
+							],
+							"query": [
+								{
+									"key": "termino",
+									"value": "fraude"
+								}
+							]
+						},
+						"description": "Busca expedientes por número, título o descripción."
+					},
+					"response": []
+				},
+				{
+					"name": "Filtrar por Estado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has filtered results', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes/filtrar/estado?estado=Borrador",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								"filtrar",
+								"estado"
+							],
+							"query": [
+								{
+									"key": "estado",
+									"value": "Borrador",
+									"description": "Opciones: Borrador, En Revisión, Aprobado, Rechazado"
+								}
+							]
+						},
+						"description": "Filtra expedientes por estado: Borrador, En Revisión, Aprobado, Rechazado."
+					},
+					"response": []
+				},
+				{
+					"name": "Enviar a Revisión",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Expediente sent to review', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id/enviar-revision",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id",
+								"enviar-revision"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastExpedienteId}}"
+								}
+							]
+						},
+						"description": "Envía un expediente a revisión. El expediente debe tener al menos un indicio."
+					},
+					"response": []
+				},
+				{
+					"name": "Aprobar Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Expediente approved', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"comentarios\": \"Expediente aprobado. Toda la documentación está en orden.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id/aprobar",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id",
+								"aprobar"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastExpedienteId}}"
+								}
+							]
+						},
+						"description": "Aprueba un expediente en revisión. Solo coordinadores pueden aprobar."
+					},
+					"response": []
+				},
+				{
+					"name": "Rechazar Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Expediente rejected', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"comentarios\": \"Expediente rechazado. Se requiere más evidencia documental y análisis forense completo.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/expedientes/:id/rechazar",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"expedientes",
+								":id",
+								"rechazar"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastExpedienteId}}"
+								}
+							]
+						},
+						"description": "Rechaza un expediente en revisión. Solo coordinadores pueden rechazar. Los comentarios son obligatorios."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para la gestión completa del ciclo de vida de expedientes."
+		},
+		{
+			"name": "03 - Indicios",
+			"item": [
+				{
+					"name": "Listar Indicios",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has data array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/indicios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios"
+							]
+						},
+						"description": "Lista todos los indicios del sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Indicio por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has indicio data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdIndicio).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/indicios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Obtiene los detalles de un indicio específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Indicio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.IdIndicio) {",
+									"        pm.environment.set('lastIndicioId', response.data.IdIndicio);",
+									"    }",
+									"}",
+									"",
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Indicio created successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdIndicio).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"descripcion\": \"Arma de fuego calibre 9mm\",\n    \"tipoIndicio\": \"Arma\",\n    \"ubicacionHallazgo\": \"Escena del crimen, Zona 1\",\n    \"fechaHallazgo\": \"2025-11-22\",\n    \"idExpediente\": 1,\n    \"observaciones\": \"Pistola marca Glock, modelo 17. Se requiere análisis balístico.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/indicios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios"
+							]
+						},
+						"description": "Crea un nuevo indicio asociado a un expediente. El número de indicio se genera automáticamente."
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Indicio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Indicio updated successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"descripcion\": \"Arma de fuego calibre 9mm - Análisis balístico completado\",\n    \"observaciones\": \"El análisis balístico confirma que el arma fue disparada recientemente. Se encontraron huellas dactilares.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/indicios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastIndicioId}}"
+								}
+							]
+						},
+						"description": "Actualiza un indicio existente."
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Indicio",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Indicio deleted successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/indicios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "999"
+								}
+							]
+						},
+						"description": "Elimina un indicio del sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "Indicios por Expediente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has indicios array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/indicios/expediente/:idExpediente",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"indicios",
+								"expediente",
+								":idExpediente"
+							],
+							"variable": [
+								{
+									"key": "idExpediente",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Lista todos los indicios asociados a un expediente específico."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para la gestión de indicios y evidencias."
+		},
+		{
+			"name": "04 - Usuarios",
+			"item": [
+				{
+					"name": "Listar Usuarios",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has users array', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						},
+						"description": "Lista todos los usuarios del sistema. Solo administradores."
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Usuario por ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has user data', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdUsuario).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Obtiene los detalles de un usuario específico. Solo administradores."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    if (response.success && response.data.IdUsuario) {",
+									"        pm.environment.set('lastUsuarioId', response.data.IdUsuario);",
+									"    }",
+									"}",
+									"",
+									"pm.test('Status code is 201', function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Usuario created successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.IdUsuario).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"usuario\": \"nuevo_usuario\",\n    \"nombre\": \"Carlos\",\n    \"apellido\": \"Ramírez\",\n    \"email\": \"carlos.ramirez@dicri.gt\",\n    \"contrasena\": \"Password123!\",\n    \"idRol\": 3\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/usuarios",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						},
+						"description": "Crea un nuevo usuario. Solo administradores. La contraseña se hashea automáticamente.\n\n**Roles:**\n- 1: Administrador\n- 2: Coordinador\n- 3: Técnico"
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Usuario updated successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Carlos Alberto\",\n    \"email\": \"carlos.ramirez.updated@dicri.gt\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/usuarios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "{{lastUsuarioId}}"
+								}
+							]
+						},
+						"description": "Actualiza un usuario existente. Solo administradores. Si se proporciona contraseña, se hashea automáticamente."
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Usuario deleted successfully', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/usuarios/:id",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"usuarios",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "999"
+								}
+							]
+						},
+						"description": "Elimina (desactiva) un usuario. Solo administradores. No se puede eliminar a sí mismo."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para la gestión de usuarios. Solo accesible para administradores."
+		},
+		{
+			"name": "05 - Reportes",
+			"item": [
+				{
+					"name": "Dashboard General",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has metrics', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data.totalExpedientes).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/dashboard",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"dashboard"
+							]
+						},
+						"description": "Obtiene métricas generales del sistema: total de expedientes, indicios, usuarios, y distribución por estado."
+					},
+					"response": []
+				},
+				{
+					"name": "Expedientes por Estado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has state distribution', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/expedientes-por-estado?fechaInicio=2025-01-01&fechaFin=2025-12-31",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"expedientes-por-estado"
+							],
+							"query": [
+								{
+									"key": "fechaInicio",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "fechaFin",
+									"value": "2025-12-31"
+								}
+							]
+						},
+						"description": "Reporte de expedientes agrupados por estado en un rango de fechas."
+					},
+					"response": []
+				},
+				{
+					"name": "Expedientes por Tipo de Delito",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has crime type distribution', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/expedientes-por-tipo?fechaInicio=2025-01-01&fechaFin=2025-12-31",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"expedientes-por-tipo"
+							],
+							"query": [
+								{
+									"key": "fechaInicio",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "fechaFin",
+									"value": "2025-12-31"
+								}
+							]
+						},
+						"description": "Reporte de expedientes agrupados por tipo de delito."
+					},
+					"response": []
+				},
+				{
+					"name": "Resumen Mensual",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has monthly summary', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/resumen-mensual?anio=2025",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"resumen-mensual"
+							],
+							"query": [
+								{
+									"key": "anio",
+									"value": "2025"
+								}
+							]
+						},
+						"description": "Resumen mensual de expedientes creados por mes en un año específico."
+					},
+					"response": []
+				},
+				{
+					"name": "Tiempos de Revisión",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has review times', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/tiempos-revision?fechaInicio=2025-01-01&fechaFin=2025-12-31",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"tiempos-revision"
+							],
+							"query": [
+								{
+									"key": "fechaInicio",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "fechaFin",
+									"value": "2025-12-31"
+								}
+							]
+						},
+						"description": "Reporte de tiempos de revisión de expedientes (desde registro hasta aprobación/rechazo)."
+					},
+					"response": []
+				},
+				{
+					"name": "Actividad por Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has user activity', function () {",
+									"    const jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/reportes/actividad-usuarios?fechaInicio=2025-01-01&fechaFin=2025-12-31",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"reportes",
+								"actividad-usuarios"
+							],
+							"query": [
+								{
+									"key": "fechaInicio",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "fechaFin",
+									"value": "2025-12-31"
+								}
+							]
+						},
+						"description": "Reporte de actividad por usuario: expedientes registrados y revisiones realizadas."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para reportes y estadísticas. Solo accesible para coordinadores y administradores."
+		},
+		{
+			"name": "Health Check",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Status code is 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Database is connected', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.database).to.eql('connected');",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/../../health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"..",
+						"..",
+						"health"
+					]
+				},
+				"description": "Verifica el estado del servidor y la conexión a la base de datos."
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5001/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "idUsuario",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "nombreRol",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "lastExpedienteId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "lastIndicioId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "lastUsuarioId",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

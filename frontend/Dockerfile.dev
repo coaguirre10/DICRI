@@ -1,0 +1,16 @@
+# Dockerfile de desarrollo para Frontend
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copiar package.json
+COPY package*.json ./
+
+# Instalar dependencias
+RUN npm install
+
+# El código se monta como volumen, no se copia
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev", "--", "--host"]

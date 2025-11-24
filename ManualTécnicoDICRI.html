@@ -1,0 +1,1361 @@
+<html><head><style>body {
+   color: black;
+}
+</style></head><body><h1 id="-manual-t-cnico-sistema-dicri">📘 Manual Técnico - Sistema DICRI</h1>
+<p><strong>Sistema de Gestión de Evidencias Digitales</strong><br><strong>División de Investigación de Cibercrímenes (DICRI)</strong></p>
+<hr>
+<p><strong>Versión:</strong> 2.0.0<br><strong>Fecha:</strong> 23 de noviembre de 2025<br><strong>Autor:</strong> Cristian Aguirre<br><strong>Estado:</strong> Producción (80% completado)</p>
+<hr>
+<h2 id="-tabla-de-contenidos">📋 Tabla de Contenidos</h2>
+<ol>
+<li><a href="#1-información-general">Información General</a></li>
+<li><a href="#2-arquitectura-del-sistema">Arquitectura del Sistema</a></li>
+<li><a href="#3-requisitos-técnicos">Requisitos Técnicos</a></li>
+<li><a href="#4-base-de-datos">Base de Datos</a></li>
+<li><a href="#5-backend-api">Backend API</a></li>
+<li><a href="#6-frontend">Frontend</a></li>
+<li><a href="#7-instalación-y-configuración">Instalación y Configuración</a></li>
+<li><a href="#8-guía-de-uso">Guía de Uso</a></li>
+<li><a href="#9-seguridad">Seguridad</a></li>
+<li><a href="#10-troubleshooting">Troubleshooting</a></li>
+<li><a href="#11-mantenimiento">Mantenimiento</a></li>
+<li><a href="#12-anexos">Anexos</a></li>
+</ol>
+<hr>
+<h2 id="1-informaci-n-general">1. Información General</h2>
+<h3 id="1-1-descripci-n-del-sistema">1.1 Descripción del Sistema</h3>
+<p>El Sistema de Gestión de Evidencias DICRI es una aplicación web integral diseñada para el registro, control y seguimiento de expedientes e indicios de investigación criminal. Implementa un flujo de trabajo completo con revisión y aprobación de evidencias digitales.</p>
+<h3 id="1-2-objetivos">1.2 Objetivos</h3>
+<ul>
+<li>Digitalizar el proceso de registro de expedientes e indicios</li>
+<li>Implementar un flujo de revisión y aprobación estructurado</li>
+<li>Generar reportes y estadísticas automatizadas</li>
+<li>Garantizar la trazabilidad y auditoría de todas las operaciones</li>
+<li>Mejorar la eficiencia operativa de DICRI</li>
+</ul>
+<h3 id="1-3-alcance">1.3 Alcance</h3>
+<p><strong>Funcionalidades Implementadas:</strong></p>
+<ul>
+<li>✅ Autenticación y autorización basada en roles</li>
+<li>✅ CRUD completo de Expedientes</li>
+<li>✅ CRUD completo de Indicios</li>
+<li>✅ Sistema de revisión y aprobación</li>
+<li>✅ Generación de reportes estadísticos</li>
+<li>✅ Dashboard con métricas en tiempo real</li>
+<li>✅ Gestión de usuarios (Administradores)</li>
+<li>✅ Auditoría de cambios de estado</li>
+</ul>
+<p><strong>Módulos en Desarrollo:</strong></p>
+<ul>
+<li>🔄 Interfaz completa de gestión de expedientes</li>
+<li>🔄 Interfaz de reportes avanzados</li>
+<li>🔄 Subida de archivos adjuntos</li>
+</ul>
+<hr>
+<h2 id="2-arquitectura-del-sistema">2. Arquitectura del Sistema</h2>
+<h3 id="2-1-diagrama-de-arquitectura">2.1 Diagrama de Arquitectura</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│                     CAPA <span class="hljs-keyword">DE</span> PRESENTACIÓ<span class="hljs-keyword">N</span>                     │
+│                                                               │
+│   ┌─────────────────────────────────────────────────────┐   │
+│   │  Frontend (React 18 + Vite + Tailwind CSS)          │   │
+│   │  - Login / Dashboard                                 │   │
+│   │  - Gestió<span class="hljs-keyword">n</span> <span class="hljs-keyword">de</span> Expedientes                           │   │
+│   │  - Gestió<span class="hljs-keyword">n</span> <span class="hljs-keyword">de</span> Indicios                              │   │
+│   │  - Reportes y Estadísticas                          │   │
+│   └─────────────────────────────────────────────────────┘   │
+│                          ↕ HTTP/REST                         │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│                    CAPA <span class="hljs-keyword">DE</span> APLICACIÓ<span class="hljs-keyword">N</span>                        │
+│                                                               │
+│   ┌─────────────────────────────────────────────────────┐   │
+│   │  Backend API (Node.js + Express)                    │   │
+│   │  ┌──────────────┐  ┌──────────────┐                │   │
+│   │  │ Controllers  │  │  Middleware  │                │   │
+│   │  │ - Auth       │  │  - JWT Auth  │                │   │
+│   │  │ - Expedientes│  │  - CORS      │                │   │
+│   │  │ - Indicios   │  │  - Helmet    │                │   │
+│   │  │ - Reportes   │  │  - Errors    │                │   │
+│   │  │ - Usuarios   │  └──────────────┘                │   │
+│   │  └──────────────┘                                   │   │
+│   │  ┌──────────────┐  ┌──────────────┐                │   │
+│   │  │  Services    │  │   Routes     │                │   │
+│   │  │ - Business   │  │  - API v1    │                │   │
+│   │  │   Logic      │  │  - Swagger   │                │   │
+│   │  └──────────────┘  └──────────────┘                │   │
+│   └─────────────────────────────────────────────────────┘   │
+│                          ↕ JDBC/mssql                        │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│                      CAPA <span class="hljs-keyword">DE</span> DATOS                           │
+│                                                               │
+│   ┌─────────────────────────────────────────────────────┐   │
+│   │  SQL Server 2022                                    │   │
+│   │  ┌────────────────────────────────────────────┐    │   │
+│   │  │  Tablas:                                   │    │   │
+│   │  │  - Roles                                   │    │   │
+│   │  │  - Usuarios                                │    │   │
+│   │  │  - Expedientes                             │    │   │
+│   │  │  - Indicios                                │    │   │
+│   │  │  - HistorialRevisiones                     │    │   │
+│   │  └────────────────────────────────────────────┘    │   │
+│   │  ┌────────────────────────────────────────────┐    │   │
+│   │  │  Stored Procedures (26):                   │    │   │
+│   │  │  - sp_AutenticarUsuario                    │    │   │
+│   │  │  - sp_Consultar/Crear/Actualizar/Eliminar  │    │   │
+│   │  │  - sp_EnviarRevision / Aprobar / Rechazar  │    │   │
+│   │  │  - sp_Reportes y Estadísticas              │    │   │
+│   │  └────────────────────────────────────────────┘    │   │
+│   └─────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+</code></pre><h3 id="2-2-tecnolog-as-utilizadas">2.2 Tecnologías Utilizadas</h3>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Tecnología</th>
+<th>Versión</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Base de Datos</strong></td>
+<td>SQL Server</td>
+<td>2022</td>
+<td>Almacenamiento relacional</td>
+</tr>
+<tr>
+<td><strong>Backend Runtime</strong></td>
+<td>Node.js</td>
+<td>18.x</td>
+<td>Servidor de aplicación</td>
+</tr>
+<tr>
+<td><strong>Backend Framework</strong></td>
+<td>Express</td>
+<td>4.21.2</td>
+<td>API REST</td>
+</tr>
+<tr>
+<td><strong>ORM/Driver</strong></td>
+<td>mssql</td>
+<td>10.0.1</td>
+<td>Conexión a SQL Server</td>
+</tr>
+<tr>
+<td><strong>Autenticación</strong></td>
+<td>JWT</td>
+<td>9.0.2</td>
+<td>Tokens de sesión</td>
+</tr>
+<tr>
+<td><strong>Encriptación</strong></td>
+<td>bcryptjs</td>
+<td>2.4.3</td>
+<td>Hash de contraseñas</td>
+</tr>
+<tr>
+<td><strong>Documentación API</strong></td>
+<td>Swagger UI</td>
+<td>5.0.1</td>
+<td>OpenAPI 3.0</td>
+</tr>
+<tr>
+<td><strong>Frontend Framework</strong></td>
+<td>React</td>
+<td>18.2.0</td>
+<td>UI Components</td>
+</tr>
+<tr>
+<td><strong>Build Tool</strong></td>
+<td>Vite</td>
+<td>5.4.21</td>
+<td>Bundler moderno</td>
+</tr>
+<tr>
+<td><strong>Routing</strong></td>
+<td>React Router</td>
+<td>6.20.0</td>
+<td>Navegación SPA</td>
+</tr>
+<tr>
+<td><strong>HTTP Client</strong></td>
+<td>Axios</td>
+<td>1.6.2</td>
+<td>Peticiones API</td>
+</tr>
+<tr>
+<td><strong>Estilos</strong></td>
+<td>Tailwind CSS</td>
+<td>3.4.13</td>
+<td>Utility-first CSS</td>
+</tr>
+<tr>
+<td><strong>Contenedores</strong></td>
+<td>Docker</td>
+<td>24.x</td>
+<td>Orquestación</td>
+</tr>
+<tr>
+<td><strong>Web Server</strong></td>
+<td>Nginx</td>
+<td>1.25</td>
+<td>Servidor de producción</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>Jest</td>
+<td>29.7.0</td>
+<td>Pruebas unitarias</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-requisitos-t-cnicos">3. Requisitos Técnicos</h2>
+<h3 id="3-1-hardware-m-nimo">3.1 Hardware Mínimo</h3>
+<p><strong>Servidor de Desarrollo:</strong></p>
+<ul>
+<li>CPU: 2 cores</li>
+<li>RAM: 4 GB</li>
+<li>Disco: 20 GB SSD</li>
+<li>Red: 10 Mbps</li>
+</ul>
+<p><strong>Servidor de Producción:</strong></p>
+<ul>
+<li>CPU: 4 cores</li>
+<li>RAM: 8 GB</li>
+<li>Disco: 100 GB SSD</li>
+<li>Red: 100 Mbps</li>
+</ul>
+<h3 id="3-2-software-requerido">3.2 Software Requerido</h3>
+<p><strong>Para Desarrollo:</strong></p>
+<ul>
+<li>macOS 12+ / Windows 10+ / Linux</li>
+<li>Docker Desktop 4.25+</li>
+<li>Node.js 18.19.0+</li>
+<li>npm 9.0+</li>
+<li>Git 2.40+</li>
+<li>Azure Data Studio o SSMS</li>
+<li>Visual Studio Code (recomendado)</li>
+</ul>
+<p><strong>Para Producción:</strong></p>
+<ul>
+<li>Docker Engine 24.0+</li>
+<li>Docker Compose 2.0+</li>
+<li>Certificado SSL/TLS</li>
+</ul>
+<h3 id="3-3-puertos-utilizados">3.3 Puertos Utilizados</h3>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Puerto</th>
+<th>Protocolo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL Server</td>
+<td>1433</td>
+<td>TCP</td>
+<td>Base de datos</td>
+</tr>
+<tr>
+<td>Backend API</td>
+<td>5001</td>
+<td>HTTP</td>
+<td>API REST</td>
+</tr>
+<tr>
+<td>Frontend</td>
+<td>3000</td>
+<td>HTTP</td>
+<td>Aplicación web</td>
+</tr>
+<tr>
+<td>Swagger UI</td>
+<td>5001</td>
+<td>HTTP</td>
+<td>/api-docs</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-base-de-datos">4. Base de Datos</h2>
+<h3 id="4-1-diagrama-de-base-de-datos">4.1 Diagrama de Base de Datos</h3>
+<pre><code class="lang-sql">┌─────────────────┐
+│     <span class="hljs-selector-tag">Roles</span>       │
+├─────────────────┤
+│ <span class="hljs-selector-tag">IdRol</span> (PK)      │
+│ <span class="hljs-selector-tag">Nombre</span>          │
+│ <span class="hljs-selector-tag">Descripcion</span>     │
+└────────┬────────┘
+         │
+         │ <span class="hljs-selector-tag">1</span><span class="hljs-selector-pseudo">:N</span>
+         │
+┌────────▼────────┐
+│    <span class="hljs-selector-tag">Usuarios</span>     │
+├─────────────────┤
+│ <span class="hljs-selector-tag">IdUsuario</span> (PK)  │
+│ <span class="hljs-selector-tag">Usuario</span>         │
+│ <span class="hljs-selector-tag">Contrasena</span>      │
+│ <span class="hljs-selector-tag">Nombre</span>          │
+│ <span class="hljs-selector-tag">Apellido</span>        │
+│ <span class="hljs-selector-tag">Email</span>           │
+│ <span class="hljs-selector-tag">IdRol</span> (FK)      │
+│ <span class="hljs-selector-tag">Activo</span>          │
+│ <span class="hljs-selector-tag">FechaCreacion</span>   │
+└────────┬────────┘
+         │
+         │ <span class="hljs-selector-tag">1</span><span class="hljs-selector-pseudo">:N</span>
+         │
+┌────────▼────────────┐
+│    <span class="hljs-selector-tag">Expedientes</span>      │
+├─────────────────────┤
+│ <span class="hljs-selector-tag">IdExpediente</span> (PK)   │
+│ <span class="hljs-selector-tag">NumeroExpediente</span>    │
+│ <span class="hljs-selector-tag">Titulo</span>              │
+│ <span class="hljs-selector-tag">Descripcion</span>         │
+│ <span class="hljs-selector-tag">FechaIncidente</span>      │
+│ <span class="hljs-selector-tag">LugarIncidente</span>      │
+│ <span class="hljs-selector-tag">TipoDelito</span>          │
+│ <span class="hljs-selector-tag">Estado</span>              │
+│ <span class="hljs-selector-tag">IdCreador</span> (FK)      │
+│ <span class="hljs-selector-tag">FechaCreacion</span>       │
+│ <span class="hljs-selector-tag">FechaActualizacion</span>  │
+│ <span class="hljs-selector-tag">Observaciones</span>       │
+└──────────┬──────────┘
+           │
+           │ <span class="hljs-selector-tag">1</span><span class="hljs-selector-pseudo">:N</span>
+           │
+    ┌──────▼──────────┐
+    │    <span class="hljs-selector-tag">Indicios</span>     │
+    ├─────────────────┤
+    │ <span class="hljs-selector-tag">IdIndicio</span> (PK)  │
+    │ <span class="hljs-selector-tag">IdExpediente</span>(FK)│
+    │ <span class="hljs-selector-tag">NumeroIndicio</span>   │
+    │ <span class="hljs-selector-tag">Descripcion</span>     │
+    │ <span class="hljs-selector-tag">TipoIndicio</span>     │
+    │ <span class="hljs-selector-tag">Ubicacion</span>       │
+    │ <span class="hljs-selector-tag">FechaRecoleccion</span>│
+    │ <span class="hljs-selector-tag">Estado</span>          │
+    │ <span class="hljs-selector-tag">Observaciones</span>   │
+    └─────────────────┘
+
+┌───────────────────────────┐
+│  <span class="hljs-selector-tag">HistorialRevisiones</span>      │
+├───────────────────────────┤
+│ <span class="hljs-selector-tag">IdHistorial</span> (PK)          │
+│ <span class="hljs-selector-tag">IdExpediente</span> (FK)         │
+│ <span class="hljs-selector-tag">IdRevisor</span> (FK)            │
+│ <span class="hljs-selector-tag">EstadoAnterior</span>            │
+│ <span class="hljs-selector-tag">EstadoNuevo</span>               │
+│ <span class="hljs-selector-tag">Accion</span>                    │
+│ <span class="hljs-selector-tag">MotivoRechazo</span>             │
+│ <span class="hljs-selector-tag">FechaRevision</span>             │
+└───────────────────────────┘
+</code></pre>
+<h3 id="4-2-tablas-principales">4.2 Tablas Principales</h3>
+<h4 id="roles">Roles</h4>
+<p>Almacena los tipos de usuario del sistema.</p>
+<ul>
+<li><strong>Administrador:</strong> Control total del sistema</li>
+<li><strong>Coordinador:</strong> Revisión y aprobación</li>
+<li><strong>Técnico:</strong> Registro de expedientes</li>
+</ul>
+<h4 id="usuarios">Usuarios</h4>
+<p>Usuarios del sistema con credenciales de acceso.</p>
+<ul>
+<li>Contraseñas encriptadas con bcrypt</li>
+<li>Relación con Roles (Many-to-One)</li>
+</ul>
+<h4 id="expedientes">Expedientes</h4>
+<p>Casos de investigación registrados.</p>
+<ul>
+<li>Estados: Borrador, En Revisión, Aprobado, Rechazado</li>
+<li>Trazabilidad completa de cambios</li>
+</ul>
+<h4 id="indicios">Indicios</h4>
+<p>Evidencias asociadas a expedientes.</p>
+<ul>
+<li>Numeración automática por expediente</li>
+<li>Estados sincronizados con expediente</li>
+</ul>
+<h4 id="historialrevisiones">HistorialRevisiones</h4>
+<p>Auditoría de cambios de estado.</p>
+<ul>
+<li>Registro de aprobaciones/rechazos</li>
+<li>Motivos de rechazo documentados</li>
+</ul>
+<h3 id="4-3-stored-procedures-principales">4.3 Stored Procedures Principales</h3>
+<p><strong>Autenticación:</strong></p>
+<ul>
+<li><code>sp_AutenticarUsuario</code> - Login de usuarios</li>
+<li><code>sp_CambiarContrasenaUsuario</code> - Cambio de contraseña</li>
+</ul>
+<p><strong>Usuarios:</strong></p>
+<ul>
+<li><code>sp_ConsultarUsuarios</code> - Listar usuarios</li>
+<li><code>sp_ConsultarUsuarioPorId</code> - Detalle de usuario</li>
+<li><code>sp_CrearUsuario</code> - Crear nuevo usuario</li>
+<li><code>sp_ActualizarUsuario</code> - Modificar usuario</li>
+<li><code>sp_EliminarUsuario</code> - Desactivar usuario</li>
+</ul>
+<p><strong>Expedientes:</strong></p>
+<ul>
+<li><code>sp_ConsultarExpedientes</code> - Listar expedientes</li>
+<li><code>sp_ConsultarExpedientePorId</code> - Detalle de expediente</li>
+<li><code>sp_CrearExpediente</code> - Crear expediente</li>
+<li><code>sp_ActualizarExpediente</code> - Modificar expediente</li>
+<li><code>sp_EliminarExpediente</code> - Eliminar expediente</li>
+<li><code>sp_EnviarExpedienteRevision</code> - Enviar a revisión</li>
+<li><code>sp_AprobarExpediente</code> - Aprobar expediente</li>
+<li><code>sp_RechazarExpediente</code> - Rechazar con motivo</li>
+</ul>
+<p><strong>Indicios:</strong></p>
+<ul>
+<li><code>sp_ConsultarIndicios</code> - Listar indicios</li>
+<li><code>sp_ConsultarIndiciosPorExpediente</code> - Indicios de un expediente</li>
+<li><code>sp_ConsultarIndicioPorId</code> - Detalle de indicio</li>
+<li><code>sp_CrearIndicio</code> - Crear indicio</li>
+<li><code>sp_ActualizarIndicio</code> - Modificar indicio</li>
+<li><code>sp_EliminarIndicio</code> - Eliminar indicio</li>
+</ul>
+<p><strong>Reportes:</strong></p>
+<ul>
+<li><code>sp_DashboardMetricasGenerales</code> - Métricas del dashboard</li>
+<li><code>sp_EstadisticasPorEstado</code> - Distribución por estado</li>
+<li><code>sp_ReporteMensual</code> - Reporte del mes</li>
+<li><code>sp_HistorialRevisionesPorExpediente</code> - Auditoría</li>
+</ul>
+<hr>
+<h2 id="5-backend-api">5. Backend API</h2>
+<h3 id="5-1-arquitectura-backend">5.1 Arquitectura Backend</h3>
+<p>El backend sigue el patrón <strong>MVC (Model-View-Controller)</strong> adaptado para APIs REST:</p>
+<pre><code>src/
+├── config/          <span class="hljs-meta"># Configuración (BD, Swagger)</span>
+├── controllers/     <span class="hljs-meta"># Controladores (Request handling)</span>
+├── services/        <span class="hljs-meta"># Servicios (Business logic)</span>
+├── routes/          <span class="hljs-meta"># Rutas (Endpoints)</span>
+├── middleware/      <span class="hljs-meta"># Middleware (Auth, Errors)</span>
+└── <span class="hljs-keyword">server</span>.js        <span class="hljs-meta"># Entry point</span>
+</code></pre><h3 id="5-2-endpoints-disponibles">5.2 Endpoints Disponibles</h3>
+<h4 id="autenticaci-n-api-v1-auth-">Autenticación (<code>/api/v1/auth</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+<th>Auth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/auth/login</code></td>
+<td>Iniciar sesión</td>
+<td>No</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/auth/me</code></td>
+<td>Usuario actual</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/change-password</code></td>
+<td>Cambiar contraseña</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/auth/logout</code></td>
+<td>Cerrar sesión</td>
+<td>Sí</td>
+</tr>
+</tbody>
+</table>
+<h4 id="expedientes-api-v1-expedientes-">Expedientes (<code>/api/v1/expedientes</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+<th>Roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/expedientes</code></td>
+<td>Listar expedientes</td>
+<td>Todos</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/expedientes/:id</code></td>
+<td>Detalle expediente</td>
+<td>Todos</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/expedientes</code></td>
+<td>Crear expediente</td>
+<td>Técnico, Admin</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/expedientes/:id</code></td>
+<td>Actualizar expediente</td>
+<td>Creador, Admin</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/expedientes/:id</code></td>
+<td>Eliminar expediente</td>
+<td>Creador, Admin</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/expedientes/:id/enviar-revision</code></td>
+<td>Enviar a revisión</td>
+<td>Creador</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/expedientes/:id/aprobar</code></td>
+<td>Aprobar expediente</td>
+<td>Coordinador, Admin</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/expedientes/:id/rechazar</code></td>
+<td>Rechazar expediente</td>
+<td>Coordinador, Admin</td>
+</tr>
+</tbody>
+</table>
+<h4 id="indicios-api-v1-indicios-">Indicios (<code>/api/v1/indicios</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+<th>Roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/indicios</code></td>
+<td>Listar indicios</td>
+<td>Todos</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/indicios/expediente/:id</code></td>
+<td>Indicios por expediente</td>
+<td>Todos</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/indicios/:id</code></td>
+<td>Detalle indicio</td>
+<td>Todos</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/indicios</code></td>
+<td>Crear indicio</td>
+<td>Técnico, Admin</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/indicios/:id</code></td>
+<td>Actualizar indicio</td>
+<td>Creador, Admin</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/indicios/:id</code></td>
+<td>Eliminar indicio</td>
+<td>Creador, Admin</td>
+</tr>
+</tbody>
+</table>
+<h4 id="usuarios-api-v1-usuarios-">Usuarios (<code>/api/v1/usuarios</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+<th>Roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/usuarios</code></td>
+<td>Listar usuarios</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/usuarios/:id</code></td>
+<td>Detalle usuario</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/usuarios</code></td>
+<td>Crear usuario</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/usuarios/:id</code></td>
+<td>Actualizar usuario</td>
+<td>Admin</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/usuarios/:id</code></td>
+<td>Desactivar usuario</td>
+<td>Admin</td>
+</tr>
+</tbody>
+</table>
+<h4 id="reportes-api-v1-reportes-">Reportes (<code>/api/v1/reportes</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Endpoint</th>
+<th>Descripción</th>
+<th>Roles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/reportes/dashboard</code></td>
+<td>Métricas generales</td>
+<td>Coordinador, Admin</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reportes/estadisticas</code></td>
+<td>Estadísticas por estado</td>
+<td>Coordinador, Admin</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/reportes/mensual</code></td>
+<td>Reporte mensual</td>
+<td>Coordinador, Admin</td>
+</tr>
+</tbody>
+</table>
+<h3 id="5-3-autenticaci-n-jwt">5.3 Autenticación JWT</h3>
+<p><strong>Flujo de Autenticación:</strong></p>
+<ol>
+<li>Usuario envía credenciales a <code>/auth/login</code></li>
+<li>Backend valida en BD (bcrypt)</li>
+<li>Si válido, genera token JWT (24h)</li>
+<li>Cliente almacena token</li>
+<li>Incluye token en header: <code>Authorization: Bearer &lt;token&gt;</code></li>
+<li>Middleware valida token en cada petición</li>
+</ol>
+<p><strong>Estructura del Token:</strong></p>
+<pre><code class="lang-json">{
+  <span class="hljs-attr">"idUsuario"</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">"usuario"</span>: <span class="hljs-string">"admin"</span>,
+  <span class="hljs-attr">"idRol"</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">"nombreRol"</span>: <span class="hljs-string">"Administrador"</span>,
+  <span class="hljs-attr">"iat"</span>: <span class="hljs-number">1700000000</span>,
+  <span class="hljs-attr">"exp"</span>: <span class="hljs-number">1700086400</span>
+}
+</code></pre>
+<h3 id="5-4-manejo-de-errores">5.4 Manejo de Errores</h3>
+<p>Errores estandarizados con códigos HTTP:</p>
+<pre><code class="lang-json">{
+  <span class="hljs-attr">"success"</span>: <span class="hljs-literal">false</span>,
+  <span class="hljs-attr">"message"</span>: <span class="hljs-string">"Mensaje descriptivo del error"</span>,
+  <span class="hljs-attr">"error"</span>: <span class="hljs-string">"Detalles técnicos (solo en desarrollo)"</span>
+}
+</code></pre>
+<p><strong>Códigos HTTP:</strong></p>
+<ul>
+<li><code>200</code> OK - Operación exitosa</li>
+<li><code>201</code> Created - Recurso creado</li>
+<li><code>400</code> Bad Request - Datos inválidos</li>
+<li><code>401</code> Unauthorized - No autenticado</li>
+<li><code>403</code> Forbidden - Sin permisos</li>
+<li><code>404</code> Not Found - Recurso no encontrado</li>
+<li><code>500</code> Internal Server Error - Error del servidor</li>
+</ul>
+<hr>
+<h2 id="6-frontend">6. Frontend</h2>
+<h3 id="6-1-estructura-frontend">6.1 Estructura Frontend</h3>
+<pre><code>frontend/src/
+├── pages/           <span class="hljs-meta"># Páginas de la aplicación</span>
+│   ├── Login.jsx    <span class="hljs-meta"># Página de login</span>
+│   └── Dashboard.jsx <span class="hljs-meta"># Dashboard principal</span>
+├── services/        <span class="hljs-meta"># Servicios API</span>
+│   └── api.js       <span class="hljs-meta"># Cliente Axios configurado</span>
+├── App.jsx          <span class="hljs-meta"># Componente raíz</span>
+├── main.jsx         <span class="hljs-meta"># Entry point</span>
+└── <span class="hljs-keyword">index</span>.css        <span class="hljs-meta"># Estilos globales (Tailwind)</span>
+</code></pre><h3 id="6-2-flujo-de-navegaci-n">6.2 Flujo de Navegación</h3>
+<pre><code>┌─────────────┐
+│   Login     │ ──── Autenticación exitosa ────┐
+└─────────────┘                                 │
+       │                                        │
+       │ <span class="hljs-built_in">Token</span> <span class="hljs-built_in">inv</span>álido/expirado                │
+       │                                        ▼
+       │                              ┌─────────────────┐
+       └──────────────────────────────┤   Dashboard     │
+                                      └─────────────────┘
+                                               │
+                      ┌────────────────────────┼────────────────────────┐
+                      │                        │                        │
+              ┌───────▼────────┐      ┌───────▼────────┐      ┌───────▼────────┐
+              │  Expedientes   │      │    Indicios    │      │    Reportes    │
+              └────────────────┘      └────────────────┘      └────────────────┘
+</code></pre><h3 id="6-3-componentes-principales">6.3 Componentes Principales</h3>
+<h4 id="login-jsx">Login.jsx</h4>
+<ul>
+<li>Formulario de autenticación</li>
+<li>Validación de campos</li>
+<li>Almacenamiento de token en localStorage</li>
+<li>Redirección a Dashboard</li>
+</ul>
+<h4 id="dashboard-jsx">Dashboard.jsx</h4>
+<ul>
+<li>Verificación de autenticación</li>
+<li>Menú de navegación</li>
+<li>Cierre de sesión</li>
+<li>(En desarrollo: Widgets de métricas)</li>
+</ul>
+<h4 id="api-js">api.js</h4>
+<ul>
+<li>Cliente Axios configurado</li>
+<li>Base URL: <code>http://localhost:5001/api/v1</code></li>
+<li>Interceptor de autenticación automática</li>
+<li>Manejo de errores centralizado</li>
+</ul>
+<hr>
+<h2 id="7-instalaci-n-y-configuraci-n">7. Instalación y Configuración</h2>
+<h3 id="7-1-instalaci-n-con-docker-recomendado-">7.1 Instalación con Docker (Recomendado)</h3>
+<p><strong>Paso 1: Clonar el repositorio</strong></p>
+<pre><code class="lang-bash">git <span class="hljs-keyword">clone</span> <span class="hljs-title">&lt;repositorio</span>&gt;
+cd Proyecto_DICRI
+</code></pre>
+<p><strong>Paso 2: Configurar variables de entorno</strong></p>
+<pre><code class="lang-bash"><span class="hljs-comment"># Copiar archivos de ejemplo</span>
+cp .<span class="hljs-keyword">env</span>.example .<span class="hljs-keyword">env</span>
+cp backend/.<span class="hljs-keyword">env</span>.example backend/.<span class="hljs-keyword">env</span>
+
+<span class="hljs-comment"># Editar si es necesario (valores por defecto funcionan)</span>
+</code></pre>
+<p><strong>Paso 3: Iniciar todos los servicios</strong></p>
+<pre><code class="lang-bash"><span class="hljs-meta"># Opción A: Con Makefile</span>
+make up
+
+<span class="hljs-meta"># Opción B: Con Docker Compose</span>
+docker-compose up -d
+
+<span class="hljs-meta"># Opción C: Con script de inicio</span>
+./START.sh
+</code></pre>
+<p><strong>Paso 4: Inicializar la base de datos</strong></p>
+<pre><code class="lang-bash"><span class="hljs-meta"># Ejecutar scripts de BD</span>
+make db-init
+
+<span class="hljs-meta"># O manualmente en Azure Data Studio:</span>
+<span class="hljs-meta"># Conectar a localhost:1433 (sa/Cris1090)</span>
+<span class="hljs-meta"># Ejecutar: database/00_MAESTRO_instalacion_completa.sql</span>
+</code></pre>
+<p><strong>Paso 5: Verificar servicios</strong></p>
+<pre><code class="lang-bash"><span class="hljs-meta"># Ver contenedores corriendo</span>
+docker ps
+
+<span class="hljs-meta"># Ver logs</span>
+docker-compose logs -f
+</code></pre>
+<p><strong>Paso 6: Acceder a la aplicación</strong></p>
+<ul>
+<li>Frontend: <a href="http://localhost:3000">http://localhost:3000</a></li>
+<li>Backend: <a href="http://localhost:5001">http://localhost:5001</a></li>
+<li>Swagger: <a href="http://localhost:5001/api-docs">http://localhost:5001/api-docs</a></li>
+<li>SQL Server: localhost:1433</li>
+</ul>
+<h3 id="7-2-instalaci-n-manual-sin-docker-">7.2 Instalación Manual (Sin Docker)</h3>
+<p><strong>Paso 1: Instalar SQL Server</strong></p>
+<ul>
+<li>Descargar SQL Server 2022 Developer Edition</li>
+<li>Instalar con autenticación mixta</li>
+<li>Crear usuario <code>sa</code> con password <code>Cris1090</code></li>
+</ul>
+<p><strong>Paso 2: Crear base de datos</strong></p>
+<pre><code class="lang-sql">-<span class="ruby">- En SSMS o Azure Data Studio
+</span>-<span class="ruby">- <span class="hljs-symbol">Ejecutar:</span> database/<span class="hljs-number">00_</span>MAESTRO_instalacion_completa.sql</span>
+</code></pre>
+<p><strong>Paso 3: Configurar Backend</strong></p>
+<pre><code class="lang-bash">cd backend
+
+<span class="hljs-comment"># Instalar dependencias</span>
+npm install
+
+<span class="hljs-comment"># Configurar .env</span>
+cp .<span class="hljs-keyword">env</span>.example .<span class="hljs-keyword">env</span>
+<span class="hljs-comment"># Editar DB_SERVER, DB_PORT, DB_USER, DB_PASSWORD</span>
+
+<span class="hljs-comment"># Iniciar servidor</span>
+npm <span class="hljs-keyword">run</span><span class="bash"> dev</span>
+</code></pre>
+<p><strong>Paso 4: Configurar Frontend</strong></p>
+<pre><code class="lang-bash">cd frontend
+
+<span class="hljs-comment"># Instalar dependencias</span>
+<span class="hljs-built_in">npm</span> install
+
+<span class="hljs-comment"># Iniciar servidor de desarrollo</span>
+<span class="hljs-built_in">npm</span> run dev
+</code></pre>
+<h3 id="7-3-variables-de-entorno">7.3 Variables de Entorno</h3>
+<p><strong>Backend (.env):</strong></p>
+<pre><code class="lang-env"><span class="hljs-comment"># Servidor</span>
+<span class="hljs-attr">PORT</span>=<span class="hljs-number">5001</span>
+<span class="hljs-attr">NODE_ENV</span>=development
+
+<span class="hljs-comment"># Base de Datos</span>
+<span class="hljs-attr">DB_SERVER</span>=localhost
+<span class="hljs-attr">DB_PORT</span>=<span class="hljs-number">1433</span>
+<span class="hljs-attr">DB_DATABASE</span>=DICRI_DB
+<span class="hljs-attr">DB_USER</span>=sa
+<span class="hljs-attr">DB_PASSWORD</span>=Cris1090
+<span class="hljs-attr">DB_ENCRYPT</span>=<span class="hljs-literal">false</span>
+<span class="hljs-attr">DB_TRUST_SERVER_CERTIFICATE</span>=<span class="hljs-literal">true</span>
+
+<span class="hljs-comment"># JWT</span>
+<span class="hljs-attr">JWT_SECRET</span>=dicri_super_secret_key_change_in_production_2024
+<span class="hljs-attr">JWT_EXPIRES_IN</span>=<span class="hljs-number">24</span>h
+
+<span class="hljs-comment"># CORS</span>
+<span class="hljs-attr">CORS_ORIGIN</span>=http://localhost:<span class="hljs-number">3000</span>
+</code></pre>
+<hr>
+<h2 id="8-gu-a-de-uso">8. Guía de Uso</h2>
+<h3 id="8-1-roles-y-permisos">8.1 Roles y Permisos</h3>
+<table>
+<thead>
+<tr>
+<th>Funcionalidad</th>
+<th>Técnico</th>
+<th>Coordinador</th>
+<th>Administrador</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crear expedientes</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Editar expedientes propios</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Enviar a revisión</td>
+<td>✅</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Aprobar/Rechazar</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Ver todos los expedientes</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Gestionar usuarios</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Ver reportes</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-2-flujo-de-trabajo">8.2 Flujo de Trabajo</h3>
+<p><strong>1. Registro de Expediente (Técnico)</strong></p>
+<pre><code>POST <span class="hljs-meta-keyword">/api/</span>v1/<span class="hljs-class">expedientes
+</span>{
+  <span class="hljs-string">"numeroExpediente"</span>: <span class="hljs-string">"EXP-2025-001"</span>,
+  <span class="hljs-string">"titulo"</span>: <span class="hljs-string">"Fraude Electrónico"</span>,
+  <span class="hljs-string">"descripcion"</span>: <span class="hljs-string">"Caso de suplantación de identidad"</span>,
+  <span class="hljs-string">"fechaIncidente"</span>: <span class="hljs-string">"2025-11-20"</span>,
+  <span class="hljs-string">"lugarIncidente"</span>: <span class="hljs-string">"Ciudad de Guatemala"</span>,
+  <span class="hljs-string">"tipoDelito"</span>: <span class="hljs-string">"Fraude"</span>,
+  <span class="hljs-string">"observaciones"</span>: <span class="hljs-string">"Requiere análisis forense"</span>
+}
+</code></pre><p><strong>2. Registro de Indicios</strong></p>
+<pre><code>POST <span class="hljs-meta-keyword">/api/</span>v1/<span class="hljs-class">indicios
+</span>{
+  <span class="hljs-string">"idExpediente"</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-string">"descripcion"</span>: <span class="hljs-string">"Teléfono móvil Samsung"</span>,
+  <span class="hljs-string">"tipoIndicio"</span>: <span class="hljs-string">"Dispositivo Electrónico"</span>,
+  <span class="hljs-string">"ubicacion"</span>: <span class="hljs-string">"Bodega de evidencias"</span>,
+  <span class="hljs-string">"fechaRecoleccion"</span>: <span class="hljs-string">"2025-11-20"</span>,
+  <span class="hljs-string">"observaciones"</span>: <span class="hljs-string">"Extraer datos de WhatsApp"</span>
+}
+</code></pre><p><strong>3. Enviar a Revisión</strong></p>
+<pre><code>PUT <span class="hljs-regexp">/api/</span>v1<span class="hljs-regexp">/expedientes/</span><span class="hljs-number">1</span><span class="hljs-regexp">/enviar-revision</span>
+</code></pre><p><strong>4. Aprobar o Rechazar (Coordinador)</strong></p>
+<pre><code><span class="hljs-meta"># Aprobar</span>
+PUT <span class="hljs-meta-keyword">/api/</span>v1<span class="hljs-meta-keyword">/expedientes/</span><span class="hljs-number">1</span>/aprobar
+
+<span class="hljs-meta"># Rechazar</span>
+PUT <span class="hljs-meta-keyword">/api/</span>v1<span class="hljs-meta-keyword">/expedientes/</span><span class="hljs-number">1</span>/<span class="hljs-class">rechazar
+</span>{
+  <span class="hljs-string">"motivoRechazo"</span>: <span class="hljs-string">"Falta información del lugar del incidente"</span>
+}
+</code></pre><h3 id="8-3-usuarios-de-prueba">8.3 Usuarios de Prueba</h3>
+<table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Contraseña</th>
+<th>Rol</th>
+<th>Email</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>admin</td>
+<td>admin123</td>
+<td>Administrador</td>
+<td>admin@dicri.gt</td>
+</tr>
+<tr>
+<td>jperez</td>
+<td>coord123</td>
+<td>Coordinador</td>
+<td>jperez@dicri.gt</td>
+</tr>
+<tr>
+<td>mlopez</td>
+<td>tecnico123</td>
+<td>Técnico</td>
+<td>mlopez@dicri.gt</td>
+</tr>
+<tr>
+<td>amartinez</td>
+<td>tecnico123</td>
+<td>Técnico</td>
+<td>amartinez@dicri.gt</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="9-seguridad">9. Seguridad</h2>
+<h3 id="9-1-medidas-implementadas">9.1 Medidas Implementadas</h3>
+<p>✅ <strong>Autenticación:</strong></p>
+<ul>
+<li>JWT con expiración de 24 horas</li>
+<li>Contraseñas hasheadas con bcrypt (10 rounds)</li>
+<li>Validación de credenciales en BD</li>
+</ul>
+<p>✅ <strong>Autorización:</strong></p>
+<ul>
+<li>Control de acceso basado en roles (RBAC)</li>
+<li>Middleware de verificación de permisos</li>
+<li>Validación de propiedad de recursos</li>
+</ul>
+<p>✅ <strong>Protección de Datos:</strong></p>
+<ul>
+<li>Encriptación de contraseñas</li>
+<li>Tokens seguros con firma HMAC SHA256</li>
+<li>Validación de entrada en todos los endpoints</li>
+</ul>
+<p>✅ <strong>Seguridad HTTP:</strong></p>
+<ul>
+<li>Helmet.js para headers de seguridad</li>
+<li>CORS configurado con whitelist</li>
+<li>Rate limiting (pendiente implementar)</li>
+</ul>
+<p>✅ <strong>Auditoría:</strong></p>
+<ul>
+<li>Registro de todos los cambios de estado</li>
+<li>Trazabilidad de aprobaciones/rechazos</li>
+<li>Logs de autenticación</li>
+</ul>
+<h3 id="9-2-mejores-pr-cticas">9.2 Mejores Prácticas</h3>
+<p><strong>Contraseñas:</strong></p>
+<ul>
+<li>Mínimo 8 caracteres</li>
+<li>Cambiar contraseñas por defecto en producción</li>
+<li>No reutilizar contraseñas</li>
+</ul>
+<p><strong>Tokens:</strong></p>
+<ul>
+<li>No almacenar en cookies sin httpOnly</li>
+<li>Renovar antes de expiración</li>
+<li>Invalidar en logout</li>
+</ul>
+<p><strong>Variables de Entorno:</strong></p>
+<ul>
+<li>No commitear archivos .env</li>
+<li>Usar secretos diferentes por ambiente</li>
+<li>Rotar JWT_SECRET periódicamente</li>
+</ul>
+<hr>
+<h2 id="10-troubleshooting">10. Troubleshooting</h2>
+<h3 id="10-1-problemas-comunes">10.1 Problemas Comunes</h3>
+<p><strong>Error: Puerto 1433 en uso</strong></p>
+<pre><code class="lang-bash"><span class="hljs-meta"># Verificar procesos</span>
+lsof -i :<span class="hljs-number">1433</span>
+
+<span class="hljs-meta"># Detener SQL Server local</span>
+brew services stop mssql-server
+
+<span class="hljs-meta"># O usar puerto diferente en docker-compose.yml</span>
+ports:
+  - <span class="hljs-string">"1434:1433"</span>
+</code></pre>
+<p><strong>Error: Cannot connect to database</strong></p>
+<pre><code class="lang-bash"><span class="hljs-meta"># Verificar contenedor</span>
+docker ps | grep sqlserver
+
+<span class="hljs-meta"># Ver logs</span>
+docker logs dicri-sqlserver
+
+<span class="hljs-meta"># Reiniciar contenedor</span>
+docker restart dicri-sqlserver
+
+<span class="hljs-meta"># Verificar conexión</span>
+docker exec -it dicri-sqlserver /opt/mssql-tools/bin/sqlcmd \
+  -S localhost -U sa -P Cris1090 -Q <span class="hljs-string">"SELECT @@VERSION"</span>
+</code></pre>
+<p><strong>Error: JWT token expired</strong></p>
+<ul>
+<li>Usuario debe hacer login nuevamente</li>
+<li>Implementar refresh tokens (mejora futura)</li>
+</ul>
+<p><strong>Error: Login failed for user</strong></p>
+<ul>
+<li>Verificar credenciales en .env</li>
+<li>Verificar que la BD esté inicializada</li>
+<li>Ejecutar: <code>node backend/test-db-connection.js</code></li>
+</ul>
+<p><strong>Error: CORS policy blocked</strong></p>
+<ul>
+<li>Verificar CORS_ORIGIN en backend/.env</li>
+<li>Debe coincidir con URL del frontend</li>
+<li>En desarrollo: <code>http://localhost:3000</code></li>
+</ul>
+<h3 id="10-2-comandos-de-diagn-stico">10.2 Comandos de Diagnóstico</h3>
+<pre><code class="lang-bash"><span class="hljs-meta"># Ver estado de servicios</span>
+docker-compose ps
+
+<span class="hljs-meta"># Logs en tiempo real</span>
+docker-compose logs -f
+
+<span class="hljs-meta"># Logs específicos</span>
+docker-compose logs backend
+docker-compose logs sqlserver
+
+<span class="hljs-meta"># Reiniciar servicios</span>
+docker-compose restart
+
+<span class="hljs-meta"># Reconstruir desde cero</span>
+docker-compose down -v
+docker-compose up --build -d
+
+<span class="hljs-meta"># Verificar BD</span>
+docker exec -it dicri-sqlserver bash
+/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Cris1090
+USE DICRI_DB;
+GO
+SELECT COUNT(*) FROM Usuarios;
+GO
+</code></pre>
+<hr>
+<h2 id="11-mantenimiento">11. Mantenimiento</h2>
+<h3 id="11-1-backup-de-base-de-datos">11.1 Backup de Base de Datos</h3>
+<p><strong>Automático con Makefile:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-attribute">make db-backup</span>
+</code></pre>
+<p><strong>Manual:</strong></p>
+<pre><code class="lang-sql"><span class="hljs-keyword">BACKUP</span> <span class="hljs-keyword">DATABASE</span> DICRI_DB
+<span class="hljs-keyword">TO</span> DISK = <span class="hljs-string">'/var/opt/mssql/backup/DICRI_DB.bak'</span>
+<span class="hljs-keyword">WITH</span> <span class="hljs-keyword">FORMAT</span>,
+     MEDIANAME = <span class="hljs-string">'DICRI_Backup'</span>,
+     <span class="hljs-keyword">NAME</span> = <span class="hljs-string">'Full Backup of DICRI_DB'</span>;
+</code></pre>
+<p><strong>Copiar backup al host:</strong></p>
+<pre><code class="lang-bash">docker cp dicri-<span class="hljs-string">sqlserver:</span><span class="hljs-regexp">/var/</span>opt<span class="hljs-regexp">/mssql/</span>backup<span class="hljs-regexp">/DICRI_DB.bak ./</span>database<span class="hljs-regexp">/backup/</span>
+</code></pre>
+<h3 id="11-2-restore-de-base-de-datos">11.2 Restore de Base de Datos</h3>
+<pre><code class="lang-sql"><span class="hljs-keyword">USE</span> <span class="hljs-keyword">master</span>;
+GO
+<span class="hljs-keyword">ALTER</span> <span class="hljs-keyword">DATABASE</span> DICRI_DB <span class="hljs-keyword">SET</span> SINGLE_USER <span class="hljs-keyword">WITH</span> <span class="hljs-keyword">ROLLBACK</span> <span class="hljs-keyword">IMMEDIATE</span>;
+GO
+<span class="hljs-keyword">RESTORE</span> <span class="hljs-keyword">DATABASE</span> DICRI_DB
+<span class="hljs-keyword">FROM</span> DISK = <span class="hljs-string">'/var/opt/mssql/backup/DICRI_DB.bak'</span>
+<span class="hljs-keyword">WITH</span> <span class="hljs-keyword">REPLACE</span>;
+GO
+<span class="hljs-keyword">ALTER</span> <span class="hljs-keyword">DATABASE</span> DICRI_DB <span class="hljs-keyword">SET</span> MULTI_USER;
+GO
+</code></pre>
+<h3 id="11-3-actualizaci-n-del-sistema">11.3 Actualización del Sistema</h3>
+<p><strong>1. Actualizar código:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-attribute">git pull origin main</span>
+</code></pre>
+<p><strong>2. Actualizar dependencias:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-comment"># Backend</span>
+<span class="hljs-built_in">cd</span> backend &amp;&amp; npm install
+
+<span class="hljs-comment"># Frontend</span>
+<span class="hljs-built_in">cd</span> frontend &amp;&amp; npm install
+</code></pre>
+<p><strong>3. Ejecutar migraciones de BD:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-comment"># Si hay nuevos scripts SQL</span>
+docker exec -it dicri-sqlserver <span class="hljs-regexp">/opt/m</span>ssql-tools<span class="hljs-regexp">/bin/</span>sqlcmd \
+  -S localhost -U sa -P Cris1090 -i <span class="hljs-regexp">/scripts/</span>nueva_migracion.sql
+</code></pre>
+<p><strong>4. Reiniciar servicios:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-attribute">docker-compose restart</span>
+</code></pre>
+<h3 id="11-4-monitoreo">11.4 Monitoreo</h3>
+<p><strong>Métricas a monitorear:</strong></p>
+<ul>
+<li>Uso de CPU y memoria de contenedores</li>
+<li>Espacio en disco (especialmente BD)</li>
+<li>Tiempo de respuesta de API</li>
+<li>Errores en logs</li>
+<li>Conexiones activas a BD</li>
+</ul>
+<p><strong>Comandos útiles:</strong></p>
+<pre><code class="lang-bash"><span class="hljs-comment"># Uso de recursos</span>
+docker stats
+
+<span class="hljs-comment"># Espacio en disco</span>
+docker <span class="hljs-keyword">system</span> df
+
+<span class="hljs-comment"># Limpiar recursos no usados</span>
+docker <span class="hljs-keyword">system</span> prune -<span class="hljs-keyword">a</span>
+</code></pre>
+<hr>
+<h2 id="12-anexos">12. Anexos</h2>
+<h3 id="12-1-estructura-completa-de-archivos">12.1 Estructura Completa de Archivos</h3>
+<pre><code>Proyecto_DICRI/
+├── database/
+│   ├── <span class="hljs-number">00</span>_MAESTRO_instalacion_completa<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">01</span>_crear_base_datos<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">02</span>_crear_tablas<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">03</span>_datos_iniciales<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">04</span>_sp_usuarios<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">05</span>_sp_expedientes<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">06</span>_sp_indicios<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">07</span>_sp_revisiones<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">08</span>_sp_reportes<span class="hljs-selector-class">.sql</span>
+│   ├── <span class="hljs-number">09</span>_datos_prueba<span class="hljs-selector-class">.sql</span>
+│   ├── VERIFICAR_INSTALACION<span class="hljs-selector-class">.sql</span>
+│   ├── INSTALACION_DOCKER<span class="hljs-selector-class">.md</span>
+│   ├── README<span class="hljs-selector-class">.md</span>
+│   └── backup/
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── database<span class="hljs-selector-class">.js</span>
+│   │   │   └── swagger<span class="hljs-selector-class">.js</span>
+│   │   ├── controllers/
+│   │   │   ├── authController<span class="hljs-selector-class">.js</span>
+│   │   │   ├── expedientesController<span class="hljs-selector-class">.js</span>
+│   │   │   ├── indiciosController<span class="hljs-selector-class">.js</span>
+│   │   │   ├── reportesController<span class="hljs-selector-class">.js</span>
+│   │   │   └── usuariosController<span class="hljs-selector-class">.js</span>
+│   │   ├── services/
+│   │   │   ├── authService<span class="hljs-selector-class">.js</span>
+│   │   │   ├── expedientesService<span class="hljs-selector-class">.js</span>
+│   │   │   ├── indiciosService<span class="hljs-selector-class">.js</span>
+│   │   │   ├── reportesService<span class="hljs-selector-class">.js</span>
+│   │   │   └── usuariosService<span class="hljs-selector-class">.js</span>
+│   │   ├── routes/
+│   │   │   ├── authRoutes<span class="hljs-selector-class">.js</span>
+│   │   │   ├── expedientesRoutes<span class="hljs-selector-class">.js</span>
+│   │   │   ├── indiciosRoutes<span class="hljs-selector-class">.js</span>
+│   │   │   ├── reportesRoutes<span class="hljs-selector-class">.js</span>
+│   │   │   └── usuariosRoutes<span class="hljs-selector-class">.js</span>
+│   │   ├── middleware/
+│   │   │   ├── auth<span class="hljs-selector-class">.js</span>
+│   │   │   └── errorHandler<span class="hljs-selector-class">.js</span>
+│   │   ├── server<span class="hljs-selector-class">.js</span>
+│   │   └── server-production<span class="hljs-selector-class">.js</span>
+│   ├── __tests__/
+│   ├── logs/
+│   ├── uploads/
+│   ├── <span class="hljs-selector-class">.env</span>
+│   ├── <span class="hljs-selector-class">.env</span><span class="hljs-selector-class">.example</span>
+│   ├── Dockerfile
+│   ├── Dockerfile<span class="hljs-selector-class">.dev</span>
+│   ├── package<span class="hljs-selector-class">.json</span>
+│   ├── README<span class="hljs-selector-class">.md</span>
+│   ├── TESTING<span class="hljs-selector-class">.md</span>
+│   └── POSTMAN_README<span class="hljs-selector-class">.md</span>
+│
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── Login<span class="hljs-selector-class">.jsx</span>
+│   │   │   ├── Login<span class="hljs-selector-class">.css</span>
+│   │   │   ├── Dashboard<span class="hljs-selector-class">.jsx</span>
+│   │   │   └── Dashboard<span class="hljs-selector-class">.css</span>
+│   │   ├── services/
+│   │   │   └── api<span class="hljs-selector-class">.js</span>
+│   │   ├── App<span class="hljs-selector-class">.jsx</span>
+│   │   ├── main<span class="hljs-selector-class">.jsx</span>
+│   │   └── index<span class="hljs-selector-class">.css</span>
+│   ├── Dockerfile
+│   ├── Dockerfile<span class="hljs-selector-class">.dev</span>
+│   ├── index<span class="hljs-selector-class">.html</span>
+│   ├── nginx<span class="hljs-selector-class">.conf</span>
+│   ├── package<span class="hljs-selector-class">.json</span>
+│   └── vite<span class="hljs-selector-class">.config</span><span class="hljs-selector-class">.js</span>
+│
+├── <span class="hljs-selector-class">.env</span>
+├── <span class="hljs-selector-class">.env</span><span class="hljs-selector-class">.docker</span>
+├── <span class="hljs-selector-class">.gitignore</span>
+├── docker-compose<span class="hljs-selector-class">.yml</span>
+├── docker-compose<span class="hljs-selector-class">.dev</span><span class="hljs-selector-class">.yml</span>
+├── docker-start<span class="hljs-selector-class">.sh</span>
+├── docker-stop<span class="hljs-selector-class">.sh</span>
+├── Makefile
+├── START<span class="hljs-selector-class">.sh</span>
+├── start-servers<span class="hljs-selector-class">.sh</span>
+├── README<span class="hljs-selector-class">.md</span>
+├── README_DOCKER<span class="hljs-selector-class">.md</span>
+├── DOCKER_DEPLOY<span class="hljs-selector-class">.md</span>
+├── INICIO_SIMPLE<span class="hljs-selector-class">.md</span>
+├── INICIAR_SERVIDORES<span class="hljs-selector-class">.md</span>
+├── ESTRUCTURA_PROYECTO<span class="hljs-selector-class">.md</span>
+└── MANUAL_TECNICO<span class="hljs-selector-class">.md</span> (este archivo)
+</code></pre><h3 id="12-2-comandos-r-pidos-de-referencia">12.2 Comandos Rápidos de Referencia</h3>
+<pre><code class="lang-bash"><span class="hljs-meta"># Iniciar todo el sistema</span>
+make up
+<span class="hljs-meta"># o</span>
+./START.sh
+
+<span class="hljs-meta"># Detener todo</span>
+make down
+
+<span class="hljs-meta"># Ver logs</span>
+make logs
+
+<span class="hljs-meta"># Reiniciar servicios</span>
+make restart
+
+<span class="hljs-meta"># Backup de BD</span>
+make db-backup
+
+<span class="hljs-meta"># Inicializar BD</span>
+make db-init
+
+<span class="hljs-meta"># Ver estado</span>
+docker-compose ps
+
+<span class="hljs-meta"># Limpiar todo</span>
+make clean
+</code></pre>
+<h3 id="12-3-urls-de-acceso-r-pido">12.3 URLs de Acceso Rápido</h3>
+<ul>
+<li><strong>Frontend:</strong> <a href="http://localhost:3000">http://localhost:3000</a></li>
+<li><strong>Backend API:</strong> <a href="http://localhost:5001">http://localhost:5001</a></li>
+<li><strong>Swagger Docs:</strong> <a href="http://localhost:5001/api-docs">http://localhost:5001/api-docs</a></li>
+<li><strong>Health Check:</strong> <a href="http://localhost:5001/health">http://localhost:5001/health</a></li>
+</ul>
+<h3 id="12-4-contacto-y-soporte">12.4 Contacto y Soporte</h3>
+<p><strong>Desarrollador:</strong> Cristian Aguirre<br><strong>Organización:</strong> DICRI<br><strong>Fecha de Documentación:</strong> 23 de noviembre de 2025<br><strong>Versión del Sistema:</strong> 2.0.0</p>
+<hr>
+<h2 id="-resumen-ejecutivo">📊 Resumen Ejecutivo</h2>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Progreso Total</strong></td>
+<td>80%</td>
+</tr>
+<tr>
+<td><strong>Base de Datos</strong></td>
+<td>100% ✅</td>
+</tr>
+<tr>
+<td><strong>Backend API</strong></td>
+<td>100% ✅</td>
+</tr>
+<tr>
+<td><strong>Frontend</strong></td>
+<td>60% 🔄</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>20% ⏳</td>
+</tr>
+<tr>
+<td><strong>Endpoints API</strong></td>
+<td>25+</td>
+</tr>
+<tr>
+<td><strong>Stored Procedures</strong></td>
+<td>26</td>
+</tr>
+<tr>
+<td><strong>Tablas</strong></td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Líneas de Código</strong></td>
+<td>6,000+</td>
+</tr>
+<tr>
+<td><strong>Tecnologías</strong></td>
+<td>15+</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><strong>FIN DEL MANUAL TÉCNICO</strong></p>
+<p><em>Este documento es propiedad de DICRI y está destinado para uso interno.</em></p>
+</body></html>
